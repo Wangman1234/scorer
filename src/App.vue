@@ -61,7 +61,7 @@ const choices = ref(false);
 const inputTime = ref(false);
 const tournamentWindow = ref(false);
 const change = ref<false | keyof map<string>>(false);
-ref(false);
+const pause = ref(0);
 
 // Match
 const matches = ref<
@@ -225,6 +225,7 @@ function $reset() {
   };
   matchData.value = [];
   passivityStart.value = settings.settings.maxTime;
+  pause.value = 0;
 }
 
 function download() {
@@ -260,7 +261,7 @@ function restore(event: { files: any[] }) {
 }
 
 // Timer
-const timer = new Timer(status, passivity, timeHalt);
+const timer = new Timer(status, passivity, timeHalt, pause);
 
 // Bout controls
 let interval: [NodeJS.Timeout | number, NodeJS.Timeout | number] = [0, 0];
@@ -555,6 +556,7 @@ function reset() {
   matchData.value = [];
   nav.menu = false;
   passivityStart.value = status.value[0].stopwatch ?? 0;
+  pause.value = 0;
   return false;
 }
 
@@ -1158,7 +1160,14 @@ const functions: map<{
           status.value[0].exchanges++;
         }
         push();
-        timer.startTimer("F");
+        if (
+          pause.value === 0 &&
+          (match.value[0].score >= settings.settings.scorePause ||
+            match.value[1].score >= settings.settings.scorePause) &&
+          settings.settings.scorePause >= 0
+        )
+          timer.startTimer("P");
+        else timer.startTimer("F");
       }
       return false;
     },
@@ -1771,6 +1780,16 @@ onUnmounted(() => {
                 />
               </li>
               <li>
+                <div>Score to pause</div>
+                <InputNumber
+                  v-model="settings.settings.scorePause"
+                  :min="0"
+                  :step="1"
+                  showButtons
+                  size="small"
+                />
+              </li>
+              <li>
                 <div>Passivity timer</div>
                 <InputNumber
                   v-model="settings.settings.passivity"
@@ -2008,9 +2027,9 @@ onUnmounted(() => {
                 />
               </li>
               <li>
-                <div>Points per period</div>
+                <div>Points per pool match</div>
                 <InputNumber
-                  v-model.number="settings.cyranoOptions.pointsPerPeriod"
+                  v-model.number="settings.cyranoOptions.pointsPerMatch"
                   :min="1"
                   :step="1"
                   showButtons
@@ -2018,7 +2037,17 @@ onUnmounted(() => {
                 />
               </li>
               <li>
-                <div>Periods per table match</div>
+                <div>Points per non-pool match</div>
+                <InputNumber
+                  v-model.number="settings.cyranoOptions.pointsPerTableMatch"
+                  :min="1"
+                  :step="1"
+                  showButtons
+                  size="small"
+                />
+              </li>
+              <li>
+                <div>Periods for non-pool matches</div>
                 <InputNumber
                   v-model.number="settings.cyranoOptions.roundsPerTableMatch"
                   :min="1"

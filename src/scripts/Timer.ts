@@ -15,7 +15,7 @@
  */
 
 import { useSettingsStore } from "@/stores/settings.ts";
-import { type MaybeRefOrGetter, toValue } from "vue";
+import { type MaybeRefOrGetter, type Ref, toValue } from "vue";
 import type { CorrectStatus } from "@/scripts/Types.ts";
 
 export class Timer {
@@ -24,18 +24,21 @@ export class Timer {
   status: MaybeRefOrGetter<[CorrectStatus]>;
   passivity: MaybeRefOrGetter<number>;
   sound: MaybeRefOrGetter<Howl | undefined>;
+  pause: Ref<number>;
+  interval: NodeJS.Timeout | number = 0;
+  breakTime: number = 0;
+
   constructor(
     status: MaybeRefOrGetter<[CorrectStatus]>,
     passivity: MaybeRefOrGetter<number>,
     sound: MaybeRefOrGetter<Howl | undefined>,
+    pause: Ref<number>,
   ) {
     this.status = status;
     this.passivity = passivity;
     this.sound = sound;
+    this.pause = pause;
   }
-
-  interval: NodeJS.Timeout | number = 0;
-  breakTime: number = 0;
 
   startTimer(set: "F" | "P", brk = false) {
     toValue(this.status)[0].state = set;
@@ -47,6 +50,7 @@ export class Timer {
       } else {
         this.breakTime = this.settings.settings.maxTime;
         toValue(this.status)[0].stopwatch = this.settings.settings.rest;
+        this.pause.value += 1;
       }
     }
     this.interval = setInterval(() => {

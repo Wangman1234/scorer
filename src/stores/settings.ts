@@ -95,6 +95,7 @@ export const useSettingsStore = defineStore(
       doublesAddPoints1: 1,
       maxDoubles: 0,
       maxExchanges: 0,
+      scorePause: 0,
       passivity: 60,
       passivityStops: true,
       leadRequired: 0,
@@ -106,7 +107,8 @@ export const useSettingsStore = defineStore(
       ret: "INFO" | "NEXT" | "PREV";
       interval: number;
       replayMode: boolean;
-      pointsPerPeriod: number;
+      pointsPerMatch: number;
+      pointsPerTableMatch: number;
       roundsPerTableMatch: number;
     }>({
       port: 50100,
@@ -115,7 +117,8 @@ export const useSettingsStore = defineStore(
       ret: "INFO",
       interval: 10,
       replayMode: false,
-      pointsPerPeriod: 5,
+      pointsPerMatch: 5,
+      pointsPerTableMatch: 15,
       roundsPerTableMatch: 3,
     });
     const mockOptions = ref<{

@@ -405,14 +405,15 @@ export class Cyrano {
     switch (toValue(this.status)[0].poultab[0]) {
       case "P":
         this.settings.settings.rounds = toValue(this.status)[0].round;
+        this.settings.settings.maxScore =
+          this.settings.cyranoOptions.pointsPerMatch;
         break;
       default:
         this.settings.settings.rounds =
           this.settings.cyranoOptions.roundsPerTableMatch;
+        this.settings.settings.maxScore =
+          this.settings.cyranoOptions.pointsPerTableMatch;
     }
-    this.settings.settings.maxScore =
-      (this.settings.settings.rounds - toValue(this.status)[0].round + 1) *
-      this.settings.cyranoOptions.pointsPerPeriod;
     this.settings.settings.allowTies = false;
   }
   async read(process: string = "read") {
